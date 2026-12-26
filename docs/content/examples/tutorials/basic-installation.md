@@ -66,8 +66,8 @@ services:
       # Allows users to send from their own address, their aliases and their groups:
       - DMS_POSTFIX_SENDERS_QUERY_FILTER=(|(&(|(mail=%s)(mailAlias=%s)(mailGroupMember=%s))(objectClass=PostfixBookMailAccount)(mailEnabled=TRUE))(&(mailAlias=%s)(objectClass=PostfixBookMailForward)))
       - DMS_POSTFIX_DOMAINS_QUERY_FILTER=(|(&(mail=*@%s)(objectClass=PostfixBookMailAccount)(mailEnabled=TRUE))(&(mailGroupMember=*@%s)(objectClass=PostfixBookMailAccount)(mailEnabled=TRUE))(&(mailalias=*@%s)(objectClass=PostfixBookMailForward)))
-      - DMS_DOVECOT_PASSDB_LDAP_FILTER=(&(objectClass=PostfixBookMailAccount)(uniqueIdentifier=%{user | username}))
-      - DMS_DOVECOT_USERDB_LDAP_FILTER=(&(objectClass=PostfixBookMailAccount)(uniqueIdentifier=%{user | username}))
+      - DMS_DOVECOT_PASSDB_LDAP_FILTER=(&(objectClass=PostfixBookMailAccount)(uid=%{user | username}))
+      - DMS_DOVECOT_USERDB_LDAP_FILTER=(&(objectClass=PostfixBookMailAccount)(uid=%{user | username}))
       - DMS_POSTMASTER_ADDRESS=postmaster@localhost.localdomain
     restart: always
 ```
