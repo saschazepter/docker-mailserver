@@ -64,7 +64,7 @@ function setup_file() {
   local QUERY_USERS='(&(mail=%s) (&(objectClass=PostfixBookMailAccount)(mailEnabled=TRUE)) )'
 
   # Given the sender address `%s` from Postfix, query LDAP for accounts that meet the search filter,
-  # the `result_attribute` is `mail` + `uid` (`userID`) attributes for login names that are authorized to use that sender address.
+  # the `result_attribute` is `mail` + `uid` (`userID`) + `uniqueIdentifier` attributes for login names that are authorized to use that sender address.
   # One of the result values returned must match the login name of the user trying to send mail with that sender address.
   #
   # Filter: Search for accounts that meet any of the following conditions:
@@ -318,6 +318,9 @@ EOF
   _run_in_container postmap -q "some.user@${FQDN_LOCALHOST_A}" ldap:/etc/postfix/ldap/senders.cf
   assert_success
   assert_output --partial 'some.user'
+  # Returns the default login name of Dovecot (`uniqueIdentifier`) too, spoof protection rejects these users otherwise:
+  _run_in_container grep -Fx 'result_attribute = mail, uid, uniqueIdentifier' /etc/postfix/ldap/senders.cf
+  assert_success
 
   _run_in_container testsaslauthd -u some.user -p secret
   assert_success

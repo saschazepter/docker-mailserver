@@ -79,7 +79,7 @@ A really simple configuration, using only the _users filter_ and allowing only `
 How a user is allowed to send with the address of a mail group depends on how the group is stored in the directory:
 
 - **Group address as an attribute of each member** (_like `mailGroupMember` from the postfix-book schema_): the sender address is found on the entries of the members, which then return their own `mail`. This works with the default fallback (`GROUPS` lookup table) and with a `SENDERS` filter that contains the attribute, for example `(|(mail=%s)(mailAlias=%s)(mailGroupMember=%s))`.
-- **Group entry with member DNs** (_`groupOfNames` with `member` or `groupOfUniqueNames` with `uniqueMember`, and an own `mail` attribute_): the sender address is found on the group entry, which only holds the DNs of its members. Tell Postfix to follow these DNs with `special_result_attribute`, so that it returns the `mail` and `uid` of the members instead. The search base must include the group entries.
+- **Group entry with member DNs** (_`groupOfNames` with `member` or `groupOfUniqueNames` with `uniqueMember`, and an own `mail` attribute_): the sender address is found on the group entry, which only holds the DNs of its members. Tell Postfix to follow these DNs with `special_result_attribute`, so that it returns the `mail`, `uid` and `uniqueIdentifier` of the members instead. The search base must include the group entries.
 
 /// details | Example for both models
     type: example
