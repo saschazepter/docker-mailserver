@@ -65,7 +65,6 @@ function _monitored_files_checksums() {
     # React to any cert changes within the following LetsEncrypt locations:
     STAGING_FILES+=(
       /etc/letsencrypt/acme.json
-      /etc/letsencrypt/live/"${DMS_SSL_DOMAIN}"/*.pem
       /etc/letsencrypt/live/"${HOSTNAME}"/*.pem
       /etc/letsencrypt/live/"${DOMAINNAME}"/*.pem
     )

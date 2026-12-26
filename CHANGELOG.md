@@ -17,6 +17,11 @@ All notable changes to this project will be documented in this file. The format 
   - DMS refuses to start when a variable with an old name is set (_even to an empty value_), and logs the new name of each. This includes names that were replaced before v19 and only logged an error until now (_e.g. `PERMIT_DOCKER`_) ([#4893](https://github.com/docker-mailserver/docker-mailserver/issues/4893), [#5013](https://github.com/docker-mailserver/docker-mailserver/pull/5013))
   - The names in `/etc/dms-settings` changed too. Adjust `user-patches.sh` and other custom scripts that read this file or the variables ([#4893](https://github.com/docker-mailserver/docker-mailserver/issues/4893), [#5013](https://github.com/docker-mailserver/docker-mailserver/pull/5013))
 
+- **TLS**
+  - `DMS_SSL_TYPE` (_formerly `SSL_TYPE`_) is now required, DMS refuses to start when it is empty. If you ran DMS without `SSL_TYPE`, [configure a certificate](https://docker-mailserver.github.io/docker-mailserver/edge/config/security/ssl/). The new value `none` keeps the previous behavior for inbound connections: no TLS, and passwords are allowed over unencrypted connections ([#5002](https://github.com/docker-mailserver/docker-mailserver/issues/5002), [#PRNUM](https://github.com/docker-mailserver/docker-mailserver/pull/PRNUM))
+  - Without a certificate (_now `DMS_SSL_TYPE=none`_), outbound mail now also uses TLS when the receiving server supports it ([#5002](https://github.com/docker-mailserver/docker-mailserver/issues/5002), [#PRNUM](https://github.com/docker-mailserver/docker-mailserver/pull/PRNUM))
+  - `SSL_DOMAIN` is removed, DMS refuses to start when it is set. For wildcard certificates in the `acme.json` of Traefik, unset it: DMS finds them without it. If you used it to select a folder in `/etc/letsencrypt/live/` that is named neither like the FQDN of DMS nor like its domain, use `DMS_SSL_TYPE=manual` with `DMS_SSL_CERT_PATH` and `DMS_SSL_KEY_PATH` instead ([#4977](https://github.com/docker-mailserver/docker-mailserver/issues/4977), [#PRNUM](https://github.com/docker-mailserver/docker-mailserver/pull/PRNUM))
+
 ### Removed
 
 - **OpenDKIM**

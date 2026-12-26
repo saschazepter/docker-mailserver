@@ -23,8 +23,10 @@ services:
       - ./docker-data/dms/mail-state/:/var/mail-state/
       - ./docker-data/dms/mail-logs/:/var/log/mail/
       - ./docker-data/dms/config/:/tmp/docker-mailserver/
+      - /etc/letsencrypt/:/etc/letsencrypt/:ro
       - /etc/localtime:/etc/localtime:ro
     environment:
+      - DMS_SSL_TYPE=letsencrypt
       - DMS_ENABLE_CLAMAV=1
       - DMS_ENABLE_FAIL2BAN=1
     cap_add:
@@ -53,8 +55,10 @@ services:
       - ./docker-data/dms/mail-state/:/var/mail-state/
       - ./docker-data/dms/mail-logs/:/var/log/mail/
       - ./docker-data/dms/config/:/tmp/docker-mailserver/
+      - /etc/letsencrypt/:/etc/letsencrypt/:ro
       - /etc/localtime:/etc/localtime:ro
     environment:
+      - DMS_SSL_TYPE=letsencrypt
       - DMS_ACCOUNT_PROVISIONER=LDAP
       - DMS_LDAP_SERVER_HOST=ldap://ldap # your ldap container/IP/ServerName
       - DMS_LDAP_SEARCH_BASE=ou=people,dc=localhost,dc=localdomain

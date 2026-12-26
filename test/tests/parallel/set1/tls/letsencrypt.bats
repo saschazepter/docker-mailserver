@@ -70,8 +70,8 @@ function _initial_setup() {
   _should_not_support_fqdn_in_cert 'mail.example.test'
 }
 
-# When using `acme.json` (Traefik) - a wildcard cert `*.example.test` (DMS_SSL_DOMAIN)
-# should be extracted and be chosen over an existing FQDN `mail.example.test` (HOSTNAME):
+# When `acme.json` (Traefik) changes to a wildcard cert `*.example.test`, it should be extracted
+# and be chosen over the outdated cert that was extracted before for `mail.example.test` (HOSTNAME):
 #
 # NOTE: Currently all of the `acme.json` configs have the FQDN match a SAN value,
 # all Subject CN (`main` in acme.json) are `Smallstep Leaf` which is not an FQDN.
@@ -103,7 +103,6 @@ EOF
       --volume "${TEST_TMP_CONFIG}/letsencrypt/acme.json:/etc/letsencrypt/acme.json:ro"
       --env DMS_LOG_LEVEL='trace'
       --env DMS_TRUSTED_NETWORKS='host'
-      --env DMS_SSL_DOMAIN='*.example.test'
       --env DMS_SSL_TYPE='letsencrypt'
     )
     _common_container_setup 'CUSTOM_SETUP_ARGUMENTS'
@@ -113,8 +112,9 @@ EOF
   # Test `acme.json` extraction works at container startup:
   # It should have already extracted `mail.example.test` from the original mounted `acme.json`.
   function _acme_ecdsa() {
-    # DMS_SSL_DOMAIN value should not be present in current `acme.json`:
-    _should_fail_to_extract_for_wildcard_env
+    # Relevant log content is only available via docker logs:
+    run docker logs "${CONTAINER_NAME}"
+    assert_output --partial "_extract_certs_from_acme | Certificate successfully extracted for 'mail.example.test'"
     _should_have_valid_config 'mail.example.test' 'key.pem' 'fullchain.pem'
 
     local ECDSA_KEY_PATH="${LOCAL_BASE_PATH}/key.ecdsa.pem"
@@ -135,7 +135,7 @@ EOF
   }
 
   # Test that `acme.json` also works with wildcard certificates:
-  # Additionally tests that DMS_SSL_DOMAIN is prioritized when `letsencrypt/live/` already has a HOSTNAME dir available.
+  # Additionally tests that it is prioritized when `letsencrypt/live/` already has a HOSTNAME dir available.
   # Wildcard `*.example.test` should extract to `example.test/` in `letsencrypt/live/`:
   function _acme_wildcard() {
     _should_extract_on_changes 'example.test' "${LOCAL_BASE_PATH}/wildcard/rsa.acme.json"
@@ -167,7 +167,7 @@ EOF
   _acme_wildcard
 }
 
-@test "Traefik 'acme.json' (wildcard cert is found without DMS_SSL_DOMAIN)" {
+@test "Traefik 'acme.json' (wildcard cert is found at startup)" {
   export CONTAINER_NAME=${CONTAINER4_NAME}
   _init_with_defaults
 
@@ -216,19 +216,6 @@ function _has_matching_line() {
 #
 # Traefik `acme.json` specific
 #
-
-function _should_fail_to_extract_for_wildcard_env() {
-  # Set as value for ENV `DMS_SSL_DOMAIN`, but during startup it should fail to find a match in the current `acme.json`:
-  local DOMAIN_WILDCARD='*.example.test'
-  # The expected domain to be found and extracted instead (value from container `--hostname`):
-  local DOMAIN_MAIL='mail.example.test'
-
-  # /var/log/mail/mail.log is not equivalent to stdout content,
-  # Relevant log content only available via docker logs:
-  run docker logs "${CONTAINER_NAME}"
-  assert_output --partial "_extract_certs_from_acme | Unable to find key and/or cert for '${DOMAIN_WILDCARD}' in '/etc/letsencrypt/acme.json'"
-  assert_output --partial "_extract_certs_from_acme | Certificate successfully extracted for '${DOMAIN_MAIL}'"
-}
 
 # Replace the mounted `acme.json` and wait to see if changes were detected.
 function _should_extract_on_changes() {
