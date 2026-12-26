@@ -159,6 +159,12 @@ function teardown_file() { _default_teardown ; }
   _count_files_in_directory_in_container /var/mail/localhost.localdomain/user1/new/ 3
 }
 
+@test "header 'X-Rspamd-Server' contains DMS_FQDN" {
+  _run_in_container_bash "grep --no-filename '^X-Rspamd-Server:' /var/mail/localhost.localdomain/user1/new/* | sort -u"
+  assert_success
+  assert_output 'X-Rspamd-Server: mail.example.test'
+}
+
 @test 'detects and rejects spam' {
   _service_log_should_contain_string 'rspamd' 'S (reject)'
   _service_log_should_contain_string 'rspamd' 'reject "Gtube pattern"'

@@ -20,6 +20,7 @@ All notable changes to this project will be documented in this file. The format 
 - **Hostname**
   - `DMS_FQDN` is mandatory and replaces the hostname of the container. DMS refuses to start without it, and no longer uses `hostname` (_and `domainname`_) from `compose.yaml` or `docker run --hostname`. Replace `hostname: mail.example.com` with `DMS_FQDN=mail.example.com` in `environment` ([#3520](https://github.com/docker-mailserver/docker-mailserver/issues/3520), [#5018](https://github.com/docker-mailserver/docker-mailserver/pull/5018))
   - If you used `domainname`: The domain name of DMS is now always `DMS_FQDN` without its first label (_`example.com` for `mail.example.com`_), or all of it for a bare domain ([#3520](https://github.com/docker-mailserver/docker-mailserver/issues/3520), [#5018](https://github.com/docker-mailserver/docker-mailserver/pull/5018))
+  - Within the container, `DMS_FQDN` now resolves to the container itself, because DMS adds it to `/etc/hosts`. If you used `OVERRIDE_HOSTNAME`: DMS can no longer reach another service (_e.g. LDAP_) under the same name, and Postfix treats clients whose reverse DNS is `DMS_FQDN` as unknown ([#3520](https://github.com/docker-mailserver/docker-mailserver/issues/3520), [#5018](https://github.com/docker-mailserver/docker-mailserver/pull/5018))
   - DMS no longer changes the variable `HOSTNAME`, which now contains the hostname of the container. Use `DMS_FQDN` instead in `user-patches.sh` ([#3520](https://github.com/docker-mailserver/docker-mailserver/issues/3520), [#5018](https://github.com/docker-mailserver/docker-mailserver/pull/5018))
 
 ### Removed
@@ -30,7 +31,7 @@ All notable changes to this project will be documented in this file. The format 
 ### Fixed
 
 - **Fetchmail**
-  - Fetchmail now introduces itself to Postfix with `DMS_FQDN`, so the hostname of the container no longer has to be an FQDN ([#3520](https://github.com/docker-mailserver/docker-mailserver/issues/3520), [#5018](https://github.com/docker-mailserver/docker-mailserver/pull/5018))
+  - Fetchmail now introduces itself to Postfix with `DMS_FQDN`, so the hostname of the container no longer has to be an FQDN (_it still uses the hostname if that contains a dot_) ([#3520](https://github.com/docker-mailserver/docker-mailserver/issues/3520), [#5018](https://github.com/docker-mailserver/docker-mailserver/pull/5018))
 
 ### Documentation
 
