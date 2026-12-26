@@ -147,9 +147,9 @@ function _create_config_postfix() {
   {
     echo 'version = 3'
     echo 'result_attribute = mail'
-    # Spoof protection compares the results against the SASL login name:
+    # Spoof protection compares the results against the SASL login name (Dovecot's default is `uniqueIdentifier`):
     if [[ ${QUERY_KIND} == 'senders' ]]; then
-      echo 'result_attribute = mail, uid'
+      echo 'result_attribute = mail, uid, uniqueIdentifier'
     fi
     _postfix_ldap_settings_from_env 'DMS_LDAP_'
     if [[ -f ${USER_CONFIG} ]]; then

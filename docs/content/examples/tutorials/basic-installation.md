@@ -65,18 +65,9 @@ services:
       - DMS_POSTFIX_ALIASES_QUERY_FILTER=(|(&(mailAlias=%s)(objectClass=PostfixBookMailForward))(&(mailAlias=%s)(objectClass=PostfixBookMailAccount)(mailEnabled=TRUE)))
       # Allows users to send from their own address, their aliases and their groups:
       - DMS_POSTFIX_SENDERS_QUERY_FILTER=(|(&(|(mail=%s)(mailAlias=%s)(mailGroupMember=%s))(objectClass=PostfixBookMailAccount)(mailEnabled=TRUE))(&(mailAlias=%s)(objectClass=PostfixBookMailForward)))
-      # The attributes with the login names of users (`mail` for `user@example.com`, `uniqueIdentifier` for `user`):
-      - DMS_POSTFIX_SENDERS_RESULT_ATTRIBUTE=mail, uniqueIdentifier
       - DMS_POSTFIX_DOMAINS_QUERY_FILTER=(|(&(mail=*@%s)(objectClass=PostfixBookMailAccount)(mailEnabled=TRUE))(&(mailGroupMember=*@%s)(objectClass=PostfixBookMailAccount)(mailEnabled=TRUE))(&(mailalias=*@%s)(objectClass=PostfixBookMailForward)))
       - DMS_DOVECOT_PASSDB_LDAP_FILTER=(&(objectClass=PostfixBookMailAccount)(uniqueIdentifier=%{user | username}))
       - DMS_DOVECOT_USERDB_LDAP_FILTER=(&(objectClass=PostfixBookMailAccount)(uniqueIdentifier=%{user | username}))
-      - DMS_ENABLE_SASLAUTHD=1
-      - DMS_SASLAUTHD_MECHANISMS=ldap
-      - DMS_SASLAUTHD_LDAP_SERVER=ldap://ldap
-      - DMS_SASLAUTHD_LDAP_BIND_DN=cn=admin,dc=localhost,dc=localdomain
-      - DMS_SASLAUTHD_LDAP_PASSWORD=admin
-      - DMS_SASLAUTHD_LDAP_SEARCH_BASE=ou=people,dc=localhost,dc=localdomain
-      - DMS_SASLAUTHD_LDAP_FILTER=(&(objectClass=PostfixBookMailAccount)(uniqueIdentifier=%U))
       - DMS_POSTMASTER_ADDRESS=postmaster@localhost.localdomain
     restart: always
 ```
