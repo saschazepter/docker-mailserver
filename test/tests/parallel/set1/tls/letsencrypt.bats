@@ -3,7 +3,7 @@ load "${REPOSITORY_ROOT}/test/helper/change-detection"
 load "${REPOSITORY_ROOT}/test/helper/setup"
 load "${REPOSITORY_ROOT}/test/helper/tls"
 
-BATS_TEST_NAME_PREFIX='[Security] (TLS) (SSL_TYPE=letsencrypt) '
+BATS_TEST_NAME_PREFIX='[Security] (TLS) (DMS_SSL_TYPE=letsencrypt) '
 CONTAINER1_NAME='dms-test_tls-letsencrypt_default-hostname'
 CONTAINER2_NAME='dms-test_tls-letsencrypt_fallback-domainname'
 CONTAINER3_NAME='dms-test_tls-letsencrypt_support-acme-json'
@@ -40,7 +40,7 @@ function _initial_setup() {
   local CUSTOM_SETUP_ARGUMENTS=(
     --volume "${TEST_TMP_CONFIG}/letsencrypt/${TARGET_DOMAIN}/:/etc/letsencrypt/live/${TARGET_DOMAIN}/:ro"
     --env DMS_TRUSTED_NETWORKS='host'
-    --env SSL_TYPE='letsencrypt'
+    --env DMS_SSL_TYPE='letsencrypt'
   )
   _common_container_setup 'CUSTOM_SETUP_ARGUMENTS'
 
@@ -60,7 +60,7 @@ function _initial_setup() {
   local CUSTOM_SETUP_ARGUMENTS=(
     --volume "${TEST_TMP_CONFIG}/letsencrypt/${TARGET_DOMAIN}/:/etc/letsencrypt/live/${TARGET_DOMAIN}/:ro"
     --env DMS_TRUSTED_NETWORKS='host'
-    --env SSL_TYPE='letsencrypt'
+    --env DMS_SSL_TYPE='letsencrypt'
   )
   _common_container_setup 'CUSTOM_SETUP_ARGUMENTS'
 
@@ -70,7 +70,7 @@ function _initial_setup() {
   _should_not_support_fqdn_in_cert 'mail.example.test'
 }
 
-# When using `acme.json` (Traefik) - a wildcard cert `*.example.test` (SSL_DOMAIN)
+# When using `acme.json` (Traefik) - a wildcard cert `*.example.test` (DMS_SSL_DOMAIN)
 # should be extracted and be chosen over an existing FQDN `mail.example.test` (HOSTNAME):
 #
 # NOTE: Currently all of the `acme.json` configs have the FQDN match a SAN value,
@@ -101,10 +101,10 @@ EOF
     # TODO: Provision wildcard certs via Traefik to inspect if `example.test` non-wildcard is also added to the cert.
     local CUSTOM_SETUP_ARGUMENTS=(
       --volume "${TEST_TMP_CONFIG}/letsencrypt/acme.json:/etc/letsencrypt/acme.json:ro"
-      --env LOG_LEVEL='trace'
+      --env DMS_LOG_LEVEL='trace'
       --env DMS_TRUSTED_NETWORKS='host'
-      --env SSL_DOMAIN='*.example.test'
-      --env SSL_TYPE='letsencrypt'
+      --env DMS_SSL_DOMAIN='*.example.test'
+      --env DMS_SSL_TYPE='letsencrypt'
     )
     _common_container_setup 'CUSTOM_SETUP_ARGUMENTS'
     _wait_for_service 'changedetector'
@@ -113,7 +113,7 @@ EOF
   # Test `acme.json` extraction works at container startup:
   # It should have already extracted `mail.example.test` from the original mounted `acme.json`.
   function _acme_ecdsa() {
-    # SSL_DOMAIN value should not be present in current `acme.json`:
+    # DMS_SSL_DOMAIN value should not be present in current `acme.json`:
     _should_fail_to_extract_for_wildcard_env
     _should_have_valid_config 'mail.example.test' 'key.pem' 'fullchain.pem'
 
@@ -135,7 +135,7 @@ EOF
   }
 
   # Test that `acme.json` also works with wildcard certificates:
-  # Additionally tests that SSL_DOMAIN is prioritized when `letsencrypt/live/` already has a HOSTNAME dir available.
+  # Additionally tests that DMS_SSL_DOMAIN is prioritized when `letsencrypt/live/` already has a HOSTNAME dir available.
   # Wildcard `*.example.test` should extract to `example.test/` in `letsencrypt/live/`:
   function _acme_wildcard() {
     _should_extract_on_changes 'example.test' "${LOCAL_BASE_PATH}/wildcard/rsa.acme.json"
@@ -167,7 +167,7 @@ EOF
   _acme_wildcard
 }
 
-@test "Traefik 'acme.json' (wildcard cert is found without SSL_DOMAIN)" {
+@test "Traefik 'acme.json' (wildcard cert is found without DMS_SSL_DOMAIN)" {
   export CONTAINER_NAME=${CONTAINER4_NAME}
   _init_with_defaults
 
@@ -182,7 +182,7 @@ EOF
   local CUSTOM_SETUP_ARGUMENTS=(
     --volume "${TEST_TMP_CONFIG}/letsencrypt/acme.json:/etc/letsencrypt/acme.json:ro"
     --env DMS_TRUSTED_NETWORKS='host'
-    --env SSL_TYPE='letsencrypt'
+    --env DMS_SSL_TYPE='letsencrypt'
   )
   _common_container_setup 'CUSTOM_SETUP_ARGUMENTS'
 
@@ -218,7 +218,7 @@ function _has_matching_line() {
 #
 
 function _should_fail_to_extract_for_wildcard_env() {
-  # Set as value for ENV `SSL_DOMAIN`, but during startup it should fail to find a match in the current `acme.json`:
+  # Set as value for ENV `DMS_SSL_DOMAIN`, but during startup it should fail to find a match in the current `acme.json`:
   local DOMAIN_WILDCARD='*.example.test'
   # The expected domain to be found and extracted instead (value from container `--hostname`):
   local DOMAIN_MAIL='mail.example.test'

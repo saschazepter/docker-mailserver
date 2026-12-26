@@ -45,27 +45,27 @@ function _monitored_files_checksums() {
     )
 
     # Check whether Rspamd is used and if so, monitor it's changes as well
-    if [[ ${ENABLE_RSPAMD} -eq 1 ]] && [[ -d ${RSPAMD_DMS_D} ]]; then
+    if [[ ${DMS_ENABLE_RSPAMD} -eq 1 ]] && [[ -d ${RSPAMD_DMS_D} ]]; then
       readarray -d '' STAGING_FILES_RSPAMD < <(find "${RSPAMD_DMS_D}" -type f -print0)
       STAGING_FILES+=("${STAGING_FILES_RSPAMD[@]}")
     fi
   fi
 
   # SSL certs:
-  if [[ ${SSL_TYPE:-} == 'manual' ]]; then
+  if [[ ${DMS_SSL_TYPE:-} == 'manual' ]]; then
     # When using "manual" as the SSL type,
     # the following variables may contain the certificate files
     STAGING_FILES+=(
-      "${SSL_CERT_PATH:-}"
-      "${SSL_KEY_PATH:-}"
-      "${SSL_ALT_CERT_PATH:-}"
-      "${SSL_ALT_KEY_PATH:-}"
+      "${DMS_SSL_CERT_PATH:-}"
+      "${DMS_SSL_KEY_PATH:-}"
+      "${DMS_SSL_ALT_CERT_PATH:-}"
+      "${DMS_SSL_ALT_KEY_PATH:-}"
     )
-  elif [[ ${SSL_TYPE:-} == 'letsencrypt' ]]; then
+  elif [[ ${DMS_SSL_TYPE:-} == 'letsencrypt' ]]; then
     # React to any cert changes within the following LetsEncrypt locations:
     STAGING_FILES+=(
       /etc/letsencrypt/acme.json
-      /etc/letsencrypt/live/"${SSL_DOMAIN}"/*.pem
+      /etc/letsencrypt/live/"${DMS_SSL_DOMAIN}"/*.pem
       /etc/letsencrypt/live/"${HOSTNAME}"/*.pem
       /etc/letsencrypt/live/"${DOMAINNAME}"/*.pem
     )
