@@ -4,7 +4,7 @@ title: 'Tutorials | Basic Installation'
 
 ## A Basic Example With Relevant Environmental Variables
 
-This example provides you only with a basic example of what a minimal setup could look like. We **strongly recommend** that you go through the configuration file yourself and adjust everything to your needs. The default [compose.yaml](https://github.com/docker-mailserver/docker-mailserver/blob/master/compose.yaml) can be used for the purpose out-of-the-box, see the [_Usage_ chapter](../../usage.md).
+This example provides you only with a basic example of what a minimal setup could look like. We **strongly recommend** that you go through the configuration file yourself and adjust everything to your needs. The default [compose.yaml](https://github.com/docker-mailserver/docker-mailserver/blob/master/compose.yaml) can be used for the purpose once you set [`DMS_SSL_TYPE`][docs-env::ssl-type] in `mailserver.env`, see the [_Usage_ chapter](../../usage.md).
 
 ``` YAML
 services:
@@ -230,6 +230,7 @@ Adding the docker network's gateway to the list of trusted hosts (_eg: using the
 
 [docs-ports]: ../../config/security/understanding-the-ports.md
 [docs-environment]: ../../config/environment.md
+[docs-env::ssl-type]: ../../config/environment.md#dms_ssl_type
 [docs-spf]: ../../config/best-practices/dkim_dmarc_spf.md#spf
 [docs-dkim]: ../../config/best-practices/dkim_dmarc_spf.md#dkim
 [docs-ssl]: ../../config/security/ssl.md#lets-encrypt-recommended

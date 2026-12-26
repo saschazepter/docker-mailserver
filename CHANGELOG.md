@@ -20,12 +20,17 @@ All notable changes to this project will be documented in this file. The format 
 - **TLS**
   - `DMS_SSL_TYPE` (_formerly `SSL_TYPE`_) is now required, DMS refuses to start when it is empty. If you ran DMS without `SSL_TYPE`, [configure a certificate](https://docker-mailserver.github.io/docker-mailserver/edge/config/security/ssl/). The new value `none` keeps the previous behavior for inbound connections: no TLS, and passwords are allowed over unencrypted connections ([#5002](https://github.com/docker-mailserver/docker-mailserver/issues/5002), [#5016](https://github.com/docker-mailserver/docker-mailserver/pull/5016))
   - Without a certificate (_now `DMS_SSL_TYPE=none`_), outbound mail now also uses TLS when the receiving server supports it ([#5002](https://github.com/docker-mailserver/docker-mailserver/issues/5002), [#5016](https://github.com/docker-mailserver/docker-mailserver/pull/5016))
-  - `SSL_DOMAIN` is removed, DMS refuses to start when it is set. For wildcard certificates in the `acme.json` of Traefik, unset it: DMS finds them without it. If you used it to select a folder in `/etc/letsencrypt/live/` that is named neither like the FQDN of DMS nor like its domain, use `DMS_SSL_TYPE=manual` with `DMS_SSL_CERT_PATH` and `DMS_SSL_KEY_PATH` instead ([#4977](https://github.com/docker-mailserver/docker-mailserver/issues/4977), [#5016](https://github.com/docker-mailserver/docker-mailserver/pull/5016))
+  - `SSL_DOMAIN` is removed without a replacement, DMS refuses to start when it is set. For wildcard certificates in the `acme.json` of Traefik, unset it: DMS finds them without it. If you used it to select a folder in `/etc/letsencrypt/live/` that is named neither like the FQDN of DMS nor like its domain, use `DMS_SSL_TYPE=manual` with `DMS_SSL_CERT_PATH` and `DMS_SSL_KEY_PATH` instead. If you used it to select a certificate for another name in `acme.json`, let Traefik request one for the FQDN of DMS ([#4977](https://github.com/docker-mailserver/docker-mailserver/issues/4977), [#5016](https://github.com/docker-mailserver/docker-mailserver/pull/5016))
 
 ### Removed
 
 - **OpenDKIM**
   - DMS no longer refuses to start when OpenDKIM keys exist, but `ENABLE_OPENDKIM` is not set. If you upgrade from v17 or earlier and use OpenDKIM, set `DMS_ENABLE_OPENDKIM=1` or [migrate your keys to Rspamd](https://docker-mailserver.github.io/docker-mailserver/edge/config/best-practices/dkim_dmarc_spf/). Otherwise outbound mail is not signed ([#4893](https://github.com/docker-mailserver/docker-mailserver/issues/4893), [#5013](https://github.com/docker-mailserver/docker-mailserver/pull/5013))
+
+### Fixed
+
+- **TLS**
+  - `DMS_SSL_TYPE=letsencrypt` with an `acme.json` of Traefik - DMS no longer keeps using the outdated certificate of its FQDN when `acme.json` changes to a wildcard certificate ([#5016](https://github.com/docker-mailserver/docker-mailserver/pull/5016))
 
 ### Documentation
 

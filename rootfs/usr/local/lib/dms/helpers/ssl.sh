@@ -308,10 +308,6 @@ function _setup_ssl() {
       fi
       ;;
 
-    ( '' )
-      _dms_panic__general "'DMS_SSL_TYPE' is required, set it to 'none' to run without TLS (insecure)" "${SCOPE_SSL_TYPE}"
-      ;;
-
     ( 'none' ) # No SSL/TLS certificate used/required, plaintext auth permitted over insecure connections
       _log 'warn' '!! INSECURE !! SSL configured with plain text access - DO NOT USE FOR PRODUCTION DEPLOYMENT'
       # Untested. Not officially supported.
@@ -375,7 +371,7 @@ function _setup_ssl() {
 function _find_letsencrypt_domain() {
   local LETSENCRYPT_DOMAIN
 
-  # The folder of HOSTNAME may still have an outdated cert when `acme.json` now only has one for DOMAINNAME:
+  # The folder of HOSTNAME may still have an outdated cert when `acme.json` now only has a wildcard cert:
   if [[ -n ${ACME_EXTRACTED_DOMAIN:-} ]]; then
     LETSENCRYPT_DOMAIN=${ACME_EXTRACTED_DOMAIN}
   elif [[ -e /etc/letsencrypt/live/${HOSTNAME}/fullchain.pem ]]; then
@@ -438,8 +434,11 @@ function _extract_certs_from_acme() {
   echo "${KEY}" | base64 -d > "/etc/letsencrypt/live/${CERT_DOMAIN}/key.pem" || exit 1
   echo "${CERT}" | base64 -d > "/etc/letsencrypt/live/${CERT_DOMAIN}/fullchain.pem" || exit 1
 
-  # Not `local`, used by `_find_letsencrypt_domain`:
-  ACME_EXTRACTED_DOMAIN=${CERT_DOMAIN}
+  # Not `local`, used by `_find_letsencrypt_domain`. A cert that does not cover HOSTNAME must not replace one that may do:
+  if openssl x509 -in "/etc/letsencrypt/live/${CERT_DOMAIN}/fullchain.pem" -noout -checkhost "${HOSTNAME}" | grep -q 'does match'; then
+    ACME_EXTRACTED_DOMAIN=${CERT_DOMAIN}
+  fi
+
   _log 'trace' "_extract_certs_from_acme | Certificate successfully extracted for '${CERT_DOMAIN}'"
 }
 

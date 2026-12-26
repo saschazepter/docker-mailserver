@@ -36,8 +36,15 @@ function _initial_setup() {
   export CONTAINER_NAME=${CONTAINER1_NAME}
   _initial_setup
 
+  # A cert in `acme.json` that does not cover HOSTNAME must not be preferred:
+  local CERT_PATH="${TEST_TMP_CONFIG}/letsencrypt/example.test"
+  jq --null-input --arg key "$(base64 -w 0 "${CERT_PATH}/privkey.pem")" --arg cert "$(base64 -w 0 "${CERT_PATH}/fullchain.pem")" \
+    '{ le: { Certificates: [{ domain: { main: "example.test" }, certificate: $cert, key: $key }] } }' \
+    >"${TEST_TMP_CONFIG}/letsencrypt/acme.json"
+
   local TARGET_DOMAIN=${TEST_FQDN}
   local CUSTOM_SETUP_ARGUMENTS=(
+    --volume "${TEST_TMP_CONFIG}/letsencrypt/acme.json:/etc/letsencrypt/acme.json:ro"
     --volume "${TEST_TMP_CONFIG}/letsencrypt/${TARGET_DOMAIN}/:/etc/letsencrypt/live/${TARGET_DOMAIN}/:ro"
     --env DMS_TRUSTED_NETWORKS='host'
     --env DMS_SSL_TYPE='letsencrypt'
