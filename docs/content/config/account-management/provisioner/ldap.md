@@ -28,8 +28,8 @@ Those variables contain the LDAP lookup filters for postfix, using `%s` as the p
     - This only applies if `DMS_SPOOF_PROTECTION=1` (_default_).
     - If the `SENDERS` filter is missing, the `USERS`, `ALIASES` and `GROUPS` lookup tables are used instead.
     - To for example allow users from the `admin` group to spoof any sender email address, and to force everyone else to only use their personal mailbox address for outgoing email, you can use something like this: `(|(memberOf=cn=admin,*)(mail=%s))`
-    - The returned values are compared to the login name of the authenticated user, as it is known to Postfix. The `SENDERS` lookup table returns `mail`, `uid` and `uniqueIdentifier` by default, the `USERS`, `ALIASES` and `GROUPS` lookup tables only return `mail`. If no returned value is the login name, the user cannot send any mail. The login name depends on the service that authenticates the user:
-        - Dovecot (_default_): the attribute that `DMS_DOVECOT_PASS_ATTRS` maps to `user` (_default: `uniqueIdentifier`_), regardless of what the user typed. If this is not `mail`, set a `SENDERS` filter. If it is not one of the three attributes above either, also set `DMS_POSTFIX_SENDERS_RESULT_ATTRIBUTE`.
+    - The returned values are compared to the login name of the authenticated user, as it is known to Postfix. The `SENDERS` lookup table returns `mail` and `uid` by default, the `USERS`, `ALIASES` and `GROUPS` lookup tables only return `mail`. If no returned value is the login name, the user cannot send any mail. The login name depends on the service that authenticates the user:
+        - Dovecot (_default_): the attribute that `DMS_DOVECOT_PASS_ATTRS` maps to `user` (_default: `uid`_), regardless of what the user typed. If this is not `mail`, set a `SENDERS` filter. If it is not `uid` either (_e.g. `uniqueIdentifier`_), also set `DMS_POSTFIX_SENDERS_RESULT_ATTRIBUTE`.
         - `DMS_ENABLE_SASLAUTHD=1`: what the user typed. Without a domain, the domain of the DMS hostname is added (_e.g. `jane` => `jane@example.org`_). If this is not the `mail` attribute, set a `SENDERS` filter with `DMS_POSTFIX_SENDERS_RESULT_ATTRIBUTE` and `DMS_POSTFIX_SENDERS_RESULT_FORMAT` (_e.g. `uid` and `%s@example.org`_).
     - To allow members of a mail group to send with the group address, see [Sending as a group address](#sending-as-a-group-address).
 
@@ -47,7 +47,7 @@ Restrict the filter (_or the search base_) to entries with addresses on your own
 
 DMS generates the config `/etc/postfix/ldap/<kind>.cf` for each lookup table. Any [`ldap_table(5)`](https://www.postfix.org/ldap_table.5.html) setting can be configured, later sources take precedence:
 
-1. Defaults: `version = 3`, `result_attribute = mail` (`senders`: `mail, uid, uniqueIdentifier`).
+1. Defaults: `version = 3`, `result_attribute = mail` (`senders`: `mail, uid`).
 2. `DMS_LDAP_<SETTING>` ENV for all lookup tables (_e.g. `DMS_LDAP_SERVER_HOST` => `server_host`_).
 3. A custom config `ldap-<kind>.cf` in your DMS config volume (_e.g. `docker-data/dms/config/ldap-groups.cf`_).
 4. `DMS_POSTFIX_<KIND>_<SETTING>` ENV for a single lookup table (_e.g. `DMS_POSTFIX_GROUPS_RESULT_ATTRIBUTE` => `result_attribute` in `groups.cf`_).
@@ -79,7 +79,7 @@ A really simple configuration, using only the _users filter_ and allowing only `
 How a user is allowed to send with the address of a mail group depends on how the group is stored in the directory:
 
 - **Group address as an attribute of each member** (_like `mailGroupMember` from the postfix-book schema_): the sender address is found on the entries of the members, which then return their own `mail`. This works with the default fallback (`GROUPS` lookup table) and with a `SENDERS` filter that contains the attribute, for example `(|(mail=%s)(mailAlias=%s)(mailGroupMember=%s))`.
-- **Group entry with member DNs** (_`groupOfNames` with `member` or `groupOfUniqueNames` with `uniqueMember`, and an own `mail` attribute_): the sender address is found on the group entry, which only holds the DNs of its members. Tell Postfix to follow these DNs with `special_result_attribute`, so that it returns the `mail`, `uid` and `uniqueIdentifier` of the members instead. The search base must include the group entries.
+- **Group entry with member DNs** (_`groupOfNames` with `member` or `groupOfUniqueNames` with `uniqueMember`, and an own `mail` attribute_): the sender address is found on the group entry, which only holds the DNs of its members. Tell Postfix to follow these DNs with `special_result_attribute`, so that it returns the `mail` and `uid` of the members instead. The search base must include the group entries.
 
 /// details | Example for both models
     type: example

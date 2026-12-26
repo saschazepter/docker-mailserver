@@ -1012,7 +1012,7 @@ Spaces are not trimmed, so `user1, user2` does not select `user2`.
 
 The Postfix LDAP configs `/etc/postfix/ldap/{users,groups,aliases,domains,senders}.cf` are generated at startup. Each [`ldap_table(5)`][postfix-docs::ldap-table] setting can be configured via ENV, where later sources take precedence:
 
-1. Defaults: `version = 3`, `result_attribute = mail` (`senders`: `mail, uid, uniqueIdentifier`).
+1. Defaults: `version = 3`, `result_attribute = mail` (`senders`: `mail, uid`).
 2. `DMS_LDAP_<SETTING>` for all configs (_e.g. `DMS_LDAP_SERVER_HOST` => `server_host`_).
 3. A custom config `ldap-<KIND>.cf` in your DMS config volume (_e.g. `docker-data/dms/config/ldap-groups.cf`_).
 4. `DMS_POSTFIX_<KIND>_<SETTING>` for a single config (_e.g. `DMS_POSTFIX_GROUPS_LEAF_RESULT_ATTRIBUTE` => `leaf_result_attribute` in `groups.cf`_).
