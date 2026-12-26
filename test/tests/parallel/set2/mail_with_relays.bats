@@ -28,6 +28,7 @@ function __setup_container() {
   _init_with_defaults
 
   mv "${TEST_TMP_CONFIG}/relay-hosts/"* "${TEST_TMP_CONFIG}/"
+  echo '@own-relay.test [tls-mta.test]:12525' >>"${TEST_TMP_CONFIG}/postfix-relaymap.cf"
 
   # Two MTAs that receive outbound mail, only one supports TLS (own hostnames avoid Postfix's loop detection):
   cat >"${TEST_TMP_CONFIG}/user-patches.sh" <<'USER_PATCHES'
@@ -99,6 +100,7 @@ function __assert_delivery() {
   assert_success
   assert_output - <<'EOF'
 @domaintwo.tld smtp:
+@own-relay.test smtp:
 @domainthree.tld smtp-direct:
 EOF
 }
@@ -125,6 +127,12 @@ EOF
 
   __assert_delivery 'user1@domainone.tld' 'plaintext-mta.test' 'smtp-direct/smtp' 'plaintext-mta.test[127.0.0.2]'
   __assert_delivery '' 'plaintext-mta.test' 'smtp-direct/smtp' 'plaintext-mta.test[127.0.0.2]'
+}
+
+@test 'without a default relay host, mail is sent through the relay host of the sender domain' {
+  CONTAINER_NAME=${CONTAINER2_NAME}
+
+  __assert_delivery 'user@own-relay.test' 'plaintext-mta.test' 'smtp' 'tls-mta.test[127.0.0.3]'
 }
 
 @test 'change detection keeps the default transport from postfix-main.cf' {

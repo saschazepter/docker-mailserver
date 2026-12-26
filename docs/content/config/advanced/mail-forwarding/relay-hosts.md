@@ -91,6 +91,8 @@ With credentials configured, TLS is mandatory for mail to a relay host. For mail
 When relay hosts are configured, the Postfix service `smtp` sends mail to relay hosts, and `smtp-direct` delivers mail directly. Overrides for only the `smtp` service do not apply to `smtp-direct`, repeat them if needed: `smtp-direct/unix/...` in `postfix-master.cf`, and `smtp-direct_destination_...` for `smtp_destination_...` in `postfix-main.cf`.
 
 Without `DMS_DEFAULT_RELAY_HOST` and `postfix-relaymap.cf`, only `smtp` is used.
+
+Mail to domains that you add to `relay_domains` in `postfix-main.cf` is sent by the service `relay` instead, with the same credentials and TLS requirement as mail to relay hosts. To deliver it without them, select `smtp-direct` with `transport_maps`.
 ///
 
 ## Combining ENV and Config Files
