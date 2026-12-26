@@ -17,10 +17,20 @@ All notable changes to this project will be documented in this file. The format 
   - DMS refuses to start when a variable with an old name is set (_even to an empty value_), and logs the new name of each. This includes names that were replaced before v19 and only logged an error until now (_e.g. `PERMIT_DOCKER`_) ([#4893](https://github.com/docker-mailserver/docker-mailserver/issues/4893), [#5013](https://github.com/docker-mailserver/docker-mailserver/pull/5013))
   - The names in `/etc/dms-settings` changed too. Adjust `user-patches.sh` and other custom scripts that read this file or the variables ([#4893](https://github.com/docker-mailserver/docker-mailserver/issues/4893), [#5013](https://github.com/docker-mailserver/docker-mailserver/pull/5013))
 
+- **Hostname**
+  - `DMS_FQDN` is mandatory and replaces the hostname of the container. DMS refuses to start without it, and no longer uses `hostname` (_and `domainname`_) from `compose.yaml` or `docker run --hostname`. Replace `hostname: mail.example.com` with `DMS_FQDN=mail.example.com` in `environment` ([#3520](https://github.com/docker-mailserver/docker-mailserver/issues/3520), [#PRNUM](https://github.com/docker-mailserver/docker-mailserver/pull/PRNUM))
+  - If you used `domainname`: The domain name of DMS is now always `DMS_FQDN` without its first label (_`example.com` for `mail.example.com`_), or all of it for a bare domain ([#3520](https://github.com/docker-mailserver/docker-mailserver/issues/3520), [#PRNUM](https://github.com/docker-mailserver/docker-mailserver/pull/PRNUM))
+  - DMS no longer changes the variable `HOSTNAME`, which now contains the hostname of the container. Use `DMS_FQDN` instead in `user-patches.sh` ([#3520](https://github.com/docker-mailserver/docker-mailserver/issues/3520), [#PRNUM](https://github.com/docker-mailserver/docker-mailserver/pull/PRNUM))
+
 ### Removed
 
 - **OpenDKIM**
   - DMS no longer refuses to start when OpenDKIM keys exist, but `ENABLE_OPENDKIM` is not set. If you upgrade from v17 or earlier and use OpenDKIM, set `DMS_ENABLE_OPENDKIM=1` or [migrate your keys to Rspamd](https://docker-mailserver.github.io/docker-mailserver/edge/config/best-practices/dkim_dmarc_spf/). Otherwise outbound mail is not signed ([#4893](https://github.com/docker-mailserver/docker-mailserver/issues/4893), [#5013](https://github.com/docker-mailserver/docker-mailserver/pull/5013))
+
+### Fixed
+
+- **Fetchmail**
+  - Fetchmail now introduces itself to Postfix with `DMS_FQDN`, so the hostname of the container no longer has to be an FQDN ([#3520](https://github.com/docker-mailserver/docker-mailserver/issues/3520), [#PRNUM](https://github.com/docker-mailserver/docker-mailserver/pull/PRNUM))
 
 ### Documentation
 

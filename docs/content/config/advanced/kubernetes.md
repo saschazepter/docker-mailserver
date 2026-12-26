@@ -263,7 +263,6 @@ spec:
         container.apparmor.security.beta.kubernetes.io/mailserver: runtime/default
 
     spec:
-      hostname: mail
       containers:
         - name: mailserver
           image: ghcr.io/docker-mailserver/docker-mailserver:latest

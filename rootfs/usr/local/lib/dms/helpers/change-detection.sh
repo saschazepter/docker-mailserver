@@ -66,7 +66,7 @@ function _monitored_files_checksums() {
     STAGING_FILES+=(
       /etc/letsencrypt/acme.json
       /etc/letsencrypt/live/"${DMS_SSL_DOMAIN}"/*.pem
-      /etc/letsencrypt/live/"${HOSTNAME}"/*.pem
+      /etc/letsencrypt/live/"${DMS_FQDN}"/*.pem
       /etc/letsencrypt/live/"${DOMAINNAME}"/*.pem
     )
   fi

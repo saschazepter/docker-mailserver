@@ -136,12 +136,12 @@ function _setup_ssl() {
       # Subshell not used in conditional to ensure extraction log output is still captured
       if [[ -n ${DMS_SSL_DOMAIN} ]] && _extract_certs_from_acme "${DMS_SSL_DOMAIN}"; then
         EXTRACTED_DOMAIN=('DMS_SSL_DOMAIN' "${DMS_SSL_DOMAIN}")
-      elif _extract_certs_from_acme "${HOSTNAME}"; then
-        EXTRACTED_DOMAIN=('HOSTNAME' "${HOSTNAME}")
+      elif _extract_certs_from_acme "${DMS_FQDN}"; then
+        EXTRACTED_DOMAIN=('DMS_FQDN' "${DMS_FQDN}")
       elif _extract_certs_from_acme "${DOMAINNAME}"; then
         EXTRACTED_DOMAIN=('DOMAINNAME' "${DOMAINNAME}")
       # A wildcard cert without the bare domain in its SANs only matches `*.example.com`:
-      elif [[ ${HOSTNAME#*.} == "${DOMAINNAME}" ]] && _extract_certs_from_acme "*.${DOMAINNAME}"; then
+      elif [[ ${DMS_FQDN#*.} == "${DOMAINNAME}" ]] && _extract_certs_from_acme "*.${DOMAINNAME}"; then
         EXTRACTED_DOMAIN=('DOMAINNAME' "*.${DOMAINNAME}")
       else
         _log 'warn' "letsencrypt (acme.json) failed to identify a certificate to extract"
@@ -160,15 +160,14 @@ function _setup_ssl() {
       _log 'debug' "Configuring SSL using 'letsencrypt'"
 
       # `docker-mailserver` will only use one certificate from an FQDN folder in `/etc/letsencrypt/live/`.
-      # We iterate the sequence [DMS_SSL_DOMAIN, HOSTNAME, DOMAINNAME] to find a matching FQDN folder.
+      # We iterate the sequence [DMS_SSL_DOMAIN, DMS_FQDN, DOMAINNAME] to find a matching FQDN folder.
       # This same sequence is used for the Traefik `acme.json` certificate extraction process, which outputs the FQDN folder.
       #
-      # eg: If HOSTNAME (mail.example.test) doesn't exist, try DOMAINNAME (example.test).
+      # eg: If DMS_FQDN (mail.example.test) doesn't exist, try DOMAINNAME (example.test).
       # DMS_SSL_DOMAIN if set will take priority and is generally expected to have a wildcard prefix.
       # DMS_SSL_DOMAIN will have any wildcard prefix stripped for the output FQDN folder it is stored in.
       # TODO: A wildcard cert needs to be provisioned via Traefik to validate if acme.json contains any other value for `main` or `sans` beyond the wildcard.
       #
-      # NOTE: HOSTNAME is set via `helpers/dns.sh`, it is not the original system HOSTNAME ENV anymore.
       # TODO: DMS_SSL_DOMAIN is Traefik specific, it no longer seems relevant and should be considered for removal.
 
       _traefik_support
@@ -194,10 +193,10 @@ function _setup_ssl() {
       ;;
 
     ( "custom" ) # (hard-coded path) Use a private key with full certificate chain all in a single PEM file.
-      _log 'debug' "Adding ${HOSTNAME} SSL certificate"
+      _log 'debug' "Adding ${DMS_FQDN} SSL certificate"
 
       # NOTE: Dovecot works fine still as both values are bundled into the keychain
-      local COMBINED_PEM_NAME="${HOSTNAME}-full.pem"
+      local COMBINED_PEM_NAME="${DMS_FQDN}-full.pem"
       local TMP_KEY_WITH_FULLCHAIN="${TMP_DMS_TLS_PATH}/${COMBINED_PEM_NAME}"
       local KEY_WITH_FULLCHAIN="${DMS_TLS_PATH}/${COMBINED_PEM_NAME}"
 
@@ -261,10 +260,10 @@ function _setup_ssl() {
       ;;
 
     ( "self-signed" ) # (hard-coded path) Use separate private key and cert/chain files (should be PEM encoded), expects self-signed CA
-      _log 'debug' "Adding ${HOSTNAME} SSL certificate"
+      _log 'debug' "Adding ${DMS_FQDN} SSL certificate"
 
-      local KEY_NAME="${HOSTNAME}-key.pem"
-      local CERT_NAME="${HOSTNAME}-cert.pem"
+      local KEY_NAME="${DMS_FQDN}-key.pem"
+      local CERT_NAME="${DMS_FQDN}-cert.pem"
 
       # Self-Signed source files:
       local SS_KEY="${TMP_DMS_TLS_PATH}/${KEY_NAME}"
@@ -296,7 +295,7 @@ function _setup_ssl() {
         # May have been to support the now removed `Courier` (Dovecot replaced it):
         # https://github.com/docker-mailserver/docker-mailserver/commit/1fb3aeede8ac9707cc9ea11d603e3a7b33b5f8d5
         # smtp_tls_CApath and smtpd_tls_CApath both point to /etc/ssl/certs
-        local PRIVATE_CA="/etc/ssl/certs/cacert-${HOSTNAME}.pem"
+        local PRIVATE_CA="/etc/ssl/certs/cacert-${DMS_FQDN}.pem"
         ln -s "${CA_CERT}" "${PRIVATE_CA}"
 
         _log 'trace' "SSL configured with 'self-signed' certificates"
@@ -381,12 +380,12 @@ function _find_letsencrypt_domain() {
 
   if [[ -n ${DMS_SSL_DOMAIN} ]] && [[ -e /etc/letsencrypt/live/$(_strip_wildcard_prefix "${DMS_SSL_DOMAIN}")/fullchain.pem ]]; then
     LETSENCRYPT_DOMAIN=$(_strip_wildcard_prefix "${DMS_SSL_DOMAIN}")
-  elif [[ -e /etc/letsencrypt/live/${HOSTNAME}/fullchain.pem ]]; then
-    LETSENCRYPT_DOMAIN=${HOSTNAME}
+  elif [[ -e /etc/letsencrypt/live/${DMS_FQDN}/fullchain.pem ]]; then
+    LETSENCRYPT_DOMAIN=${DMS_FQDN}
   elif [[ -e /etc/letsencrypt/live/${DOMAINNAME}/fullchain.pem ]]; then
     LETSENCRYPT_DOMAIN=${DOMAINNAME}
   else
-    _log 'error' "Cannot find a valid DOMAIN for '/etc/letsencrypt/live/<DOMAIN>/', tried: '${DMS_SSL_DOMAIN}', '${HOSTNAME}', '${DOMAINNAME}'"
+    _log 'error' "Cannot find a valid DOMAIN for '/etc/letsencrypt/live/<DOMAIN>/', tried: '${DMS_SSL_DOMAIN}', '${DMS_FQDN}', '${DOMAINNAME}'"
     _dms_panic__misconfigured 'LETSENCRYPT_DOMAIN' '_find_letsencrypt_domain'
   fi
 

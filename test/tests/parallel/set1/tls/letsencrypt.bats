@@ -31,8 +31,8 @@ function _initial_setup() {
   _copy_to_letsencrypt_storage 'example.test/with_ca/ecdsa/key.rsa.pem' 'example.test/privkey.pem'
 }
 
-# Should detect and choose the cert for FQDN `mail.example.test` (HOSTNAME):
-@test "Should default to HOSTNAME (${TEST_FQDN})" {
+# Should detect and choose the cert for FQDN `mail.example.test` (DMS_FQDN):
+@test "Should default to DMS_FQDN (${TEST_FQDN})" {
   export CONTAINER_NAME=${CONTAINER1_NAME}
   _initial_setup
 
@@ -44,14 +44,14 @@ function _initial_setup() {
   )
   _common_container_setup 'CUSTOM_SETUP_ARGUMENTS'
 
-  # Test that certificate files exist for the configured `hostname`:
+  # Test that certificate files exist for the configured `DMS_FQDN`:
   _should_have_valid_config "${TARGET_DOMAIN}" 'privkey.pem' 'fullchain.pem'
   _should_successfully_negotiate_tls "${TARGET_DOMAIN}"
   _should_not_support_fqdn_in_cert 'example.test'
 }
 
 # Should detect and choose cert for FQDN `example.test` (DOMAINNAME),
-# as fallback when no cert for FQDN `mail.example.test` (HOSTNAME) exists:
+# as fallback when no cert for FQDN `mail.example.test` (DMS_FQDN) exists:
 @test "Should fallback to DOMAINNAME (example.test)" {
   export CONTAINER_NAME=${CONTAINER2_NAME}
   _initial_setup
@@ -71,7 +71,7 @@ function _initial_setup() {
 }
 
 # When using `acme.json` (Traefik) - a wildcard cert `*.example.test` (DMS_SSL_DOMAIN)
-# should be extracted and be chosen over an existing FQDN `mail.example.test` (HOSTNAME):
+# should be extracted and be chosen over an existing FQDN `mail.example.test` (DMS_FQDN):
 #
 # NOTE: Currently all of the `acme.json` configs have the FQDN match a SAN value,
 # all Subject CN (`main` in acme.json) are `Smallstep Leaf` which is not an FQDN.
@@ -135,7 +135,7 @@ EOF
   }
 
   # Test that `acme.json` also works with wildcard certificates:
-  # Additionally tests that DMS_SSL_DOMAIN is prioritized when `letsencrypt/live/` already has a HOSTNAME dir available.
+  # Additionally tests that DMS_SSL_DOMAIN is prioritized when `letsencrypt/live/` already has a DMS_FQDN dir available.
   # Wildcard `*.example.test` should extract to `example.test/` in `letsencrypt/live/`:
   function _acme_wildcard() {
     _should_extract_on_changes 'example.test' "${LOCAL_BASE_PATH}/wildcard/rsa.acme.json"
@@ -176,7 +176,7 @@ EOF
   local LOCAL_BASE_PATH="${PWD}/test/fixtures/tls/example.test/with_ca/rsa/wildcard"
 
   mkdir -p "${TEST_TMP_CONFIG}/letsencrypt"
-  # The only SAN of this cert is `*.example.test`, matching neither HOSTNAME nor DOMAINNAME exactly:
+  # The only SAN of this cert is `*.example.test`, matching neither DMS_FQDN nor DOMAINNAME exactly:
   cp "${LOCAL_BASE_PATH}/rsa.acme.json" "${TEST_TMP_CONFIG}/letsencrypt/acme.json"
 
   local CUSTOM_SETUP_ARGUMENTS=(
@@ -220,7 +220,7 @@ function _has_matching_line() {
 function _should_fail_to_extract_for_wildcard_env() {
   # Set as value for ENV `DMS_SSL_DOMAIN`, but during startup it should fail to find a match in the current `acme.json`:
   local DOMAIN_WILDCARD='*.example.test'
-  # The expected domain to be found and extracted instead (value from container `--hostname`):
+  # The expected domain to be found and extracted instead (value from `DMS_FQDN`):
   local DOMAIN_MAIL='mail.example.test'
 
   # /var/log/mail/mail.log is not equivalent to stdout content,

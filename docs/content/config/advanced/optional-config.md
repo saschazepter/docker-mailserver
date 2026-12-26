@@ -71,7 +71,8 @@ Instead of creating a file in the config volume, you can embed it in `compose.ya
 services:
   mailserver:
     image: ghcr.io/docker-mailserver/docker-mailserver:latest
-    hostname: mail.example.com
+    environment:
+      - DMS_FQDN=mail.example.com
     configs:
       - source: dms-accounts
         target: /tmp/docker-mailserver/postfix-accounts.cf

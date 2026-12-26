@@ -313,7 +313,6 @@ services:
   mailserver:
     image: ghcr.io/docker-mailserver/docker-mailserver:latest
     container_name: mailserver
-    hostname: mail.example.com
 
     ports:
       - "25:25"
@@ -329,6 +328,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
 
     environment:
+      - DMS_FQDN=mail.example.com
       - DMS_ENABLE_CLAMAV=1
       - DMS_ENABLE_FAIL2BAN=1
       - DMS_ENABLE_POSTGREY=1
@@ -374,7 +374,6 @@ services:
   mailserver:
     image: ghcr.io/docker-mailserver/docker-mailserver:latest
     container_name: mailserver
-    hostname: mail.example.com
 
     ports:
       - "25:25"
@@ -388,6 +387,7 @@ services:
       - ./docker-data/dms/config/:/tmp/docker-mailserver/
 
     environment:
+      - DMS_FQDN=mail.example.com
       # We are not using dovecot here
       - DMS_SMTP_ONLY=1
       - DMS_ENABLE_CLAMAV=1
