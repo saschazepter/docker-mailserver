@@ -16,6 +16,10 @@ All notable changes to this project will be documented in this file. The format 
     - `DOVECOT_AUTH_BIND` => `DMS_DOVECOT_PASSDB_LDAP_BIND` ([#5003](https://github.com/docker-mailserver/docker-mailserver/issues/5003))
   - DMS refuses to start when a variable with an old name is set (_even to an empty value_), and logs the new name of each. This includes names that were replaced before v19 and only logged an error until now (_e.g. `PERMIT_DOCKER`_) ([#4893](https://github.com/docker-mailserver/docker-mailserver/issues/4893), [#5013](https://github.com/docker-mailserver/docker-mailserver/pull/5013))
   - The names in `/etc/dms-settings` changed too. Adjust `user-patches.sh` and other custom scripts that read this file or the variables ([#4893](https://github.com/docker-mailserver/docker-mailserver/issues/4893), [#5013](https://github.com/docker-mailserver/docker-mailserver/pull/5013))
+- **Postfix**
+  - `DMS_SPOOF_PROTECTION` now defaults to `1` instead of `0`. DMS rejects mail submitted on ports 587 and 465 with `Sender address rejected: not owned by user` when the account does not own the envelope sender (_`MAIL FROM`_). Set `DMS_SPOOF_PROTECTION=0` to restore the previous behavior ([#2819](https://github.com/docker-mailserver/docker-mailserver/issues/2819), [#PRNUM](https://github.com/docker-mailserver/docker-mailserver/pull/PRNUM)):
+    - `DMS_ACCOUNT_PROVISIONER=FILE`: accounts may only send from their own address and their aliases. Addresses with a tag (_`user+tag@example.com`_), and addresses that only a wildcard alias (_`@example.com`_) covers, are rejected too. Allow more sender addresses in [`postfix-senders.cf`](https://docker-mailserver.github.io/docker-mailserver/edge/config/account-management/provisioner/file/#additional-sender-addresses)
+    - `DMS_ACCOUNT_PROVISIONER=LDAP`: set [`DMS_POSTFIX_SENDERS_QUERY_FILTER`](https://docker-mailserver.github.io/docker-mailserver/edge/config/account-management/provisioner/ldap/#dms_postfix_kind_query_filter) if the login name of your users is not their `mail` attribute. Otherwise they cannot send any mail
 
 ### Removed
 
