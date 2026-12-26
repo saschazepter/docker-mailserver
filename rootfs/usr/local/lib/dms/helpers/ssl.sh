@@ -136,11 +136,11 @@ function _setup_ssl() {
       # Subshell not used in conditional to ensure extraction log output is still captured
       if _extract_certs_from_acme "${HOSTNAME}"; then
         EXTRACTED_DOMAIN=('HOSTNAME' "${HOSTNAME}")
-      elif _extract_certs_from_acme "${DOMAINNAME}"; then
-        EXTRACTED_DOMAIN=('DOMAINNAME' "${DOMAINNAME}")
-      # A wildcard cert without the bare domain in its SANs only matches `*.example.com`:
+      # Before the bare domain, as only the wildcard cert covers HOSTNAME when `acme.json` has separate certs for both:
       elif [[ ${HOSTNAME#*.} == "${DOMAINNAME}" ]] && _extract_certs_from_acme "*.${DOMAINNAME}"; then
         EXTRACTED_DOMAIN=('DOMAINNAME' "*.${DOMAINNAME}")
+      elif _extract_certs_from_acme "${DOMAINNAME}"; then
+        EXTRACTED_DOMAIN=('DOMAINNAME' "${DOMAINNAME}")
       else
         _log 'warn' "letsencrypt (acme.json) failed to identify a certificate to extract"
       fi
@@ -437,6 +437,8 @@ function _extract_certs_from_acme() {
   # Not `local`, used by `_find_letsencrypt_domain`. A cert that does not cover HOSTNAME must not replace one that may do:
   if openssl x509 -in "/etc/letsencrypt/live/${CERT_DOMAIN}/fullchain.pem" -noout -checkhost "${HOSTNAME}" | grep -q 'does match'; then
     ACME_EXTRACTED_DOMAIN=${CERT_DOMAIN}
+  else
+    ACME_EXTRACTED_DOMAIN=''
   fi
 
   _log 'trace' "_extract_certs_from_acme | Certificate successfully extracted for '${CERT_DOMAIN}'"

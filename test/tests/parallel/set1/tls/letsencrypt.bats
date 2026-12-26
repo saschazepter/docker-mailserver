@@ -183,8 +183,12 @@ EOF
   local LOCAL_BASE_PATH="${PWD}/test/fixtures/tls/example.test/with_ca/rsa/wildcard"
 
   mkdir -p "${TEST_TMP_CONFIG}/letsencrypt"
-  # The only SAN of this cert is `*.example.test`, matching neither HOSTNAME nor DOMAINNAME exactly:
-  cp "${LOCAL_BASE_PATH}/rsa.acme.json" "${TEST_TMP_CONFIG}/letsencrypt/acme.json"
+  # The only SAN of the wildcard cert is `*.example.test`, matching neither HOSTNAME nor DOMAINNAME exactly.
+  # The separate cert for DOMAINNAME does not cover HOSTNAME, and must not be used:
+  local CERT_PATH="${PWD}/test/fixtures/tls/example.test/with_ca/ecdsa"
+  jq --arg key "$(base64 -w 0 "${CERT_PATH}/key.rsa.pem")" --arg cert "$(base64 -w 0 "${CERT_PATH}/cert.rsa.pem")" \
+    '.le.Certificates = [{ domain: { main: "example.test" }, certificate: $cert, key: $key }] + .le.Certificates' \
+    "${LOCAL_BASE_PATH}/rsa.acme.json" >"${TEST_TMP_CONFIG}/letsencrypt/acme.json"
 
   local CUSTOM_SETUP_ARGUMENTS=(
     --volume "${TEST_TMP_CONFIG}/letsencrypt/acme.json:/etc/letsencrypt/acme.json:ro"

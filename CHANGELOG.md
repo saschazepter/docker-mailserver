@@ -29,7 +29,7 @@ All notable changes to this project will be documented in this file. The format 
 ### Fixed
 
 - **TLS**
-  - `DMS_SSL_TYPE=letsencrypt` with an `acme.json` of Traefik - DMS no longer keeps using the outdated certificate of its FQDN when `acme.json` changes to a wildcard certificate ([#5016](https://github.com/docker-mailserver/docker-mailserver/pull/5016))
+  - `DMS_SSL_TYPE=letsencrypt` with an `acme.json` of Traefik - DMS no longer keeps using the outdated certificate of its FQDN when `acme.json` changes to a wildcard certificate. It also prefers a wildcard certificate to a separate certificate for the bare domain, which does not cover the FQDN ([#5016](https://github.com/docker-mailserver/docker-mailserver/pull/5016))
 
 ### Documentation
 
