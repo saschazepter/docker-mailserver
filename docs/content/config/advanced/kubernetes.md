@@ -263,6 +263,8 @@ spec:
         container.apparmor.security.beta.kubernetes.io/mailserver: runtime/default
 
     spec:
+      # Otherwise a `Service` called `relay` would set `RELAY_PORT`, an old ENV name with which DMS refuses to start:
+      enableServiceLinks: false
       containers:
         - name: mailserver
           image: ghcr.io/docker-mailserver/docker-mailserver:latest
