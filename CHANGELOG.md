@@ -14,11 +14,11 @@ All notable changes to this project will be documented in this file. The format 
     - `DOVECOT_USER_FILTER` => `DMS_DOVECOT_USERDB_LDAP_FILTER` ([#5003](https://github.com/docker-mailserver/docker-mailserver/issues/5003))
     - `DOVECOT_PASS_FILTER` => `DMS_DOVECOT_PASSDB_LDAP_FILTER` ([#5003](https://github.com/docker-mailserver/docker-mailserver/issues/5003))
     - `DOVECOT_AUTH_BIND` => `DMS_DOVECOT_PASSDB_LDAP_BIND` ([#5003](https://github.com/docker-mailserver/docker-mailserver/issues/5003))
-  - DMS refuses to start when a variable with an old name is set (_even to an empty value_), and logs the new name of each. This includes names that were replaced before v19 and only logged an error until now (_e.g. `PERMIT_DOCKER`_) ([#4893](https://github.com/docker-mailserver/docker-mailserver/issues/4893), [#5013](https://github.com/docker-mailserver/docker-mailserver/pull/5013))
+  - DMS refuses to start when a variable with an old name is set (_even to an empty value_), and logs the new name of each. This includes names that were replaced before v19 and only logged an error until now. `PERMIT_DOCKER` also needs a [different value](https://docker-mailserver.github.io/docker-mailserver/edge/config/environment/#dms_trusted_networks) in `DMS_TRUSTED_NETWORKS` (_`container` => `host`, `host` and `connected-networks` => `subnet`, `network` => `172.16.0.0/12`_) ([#4893](https://github.com/docker-mailserver/docker-mailserver/issues/4893), [#5013](https://github.com/docker-mailserver/docker-mailserver/pull/5013))
+  - The names in `/etc/dms-settings` changed too. Adjust `user-patches.sh` and other custom scripts that read this file or the variables ([#4893](https://github.com/docker-mailserver/docker-mailserver/issues/4893), [#5013](https://github.com/docker-mailserver/docker-mailserver/pull/5013))
   - `DMS_REPORT_RECIPIENT` and `DMS_REPORT_SENDER` now apply to both pflogsumm and logwatch reports. The variables for a single tool are removed, and DMS refuses to start when one of them is set. pflogsumm and logwatch reports can no longer have different recipients or senders ([#4718](https://github.com/docker-mailserver/docker-mailserver/issues/4718), [#5014](https://github.com/docker-mailserver/docker-mailserver/pull/5014)):
     - `PFLOGSUMM_RECIPIENT` and `LOGWATCH_RECIPIENT` => `DMS_REPORT_RECIPIENT`
     - `PFLOGSUMM_SENDER` and `LOGWATCH_SENDER` => `DMS_REPORT_SENDER`
-  - The names in `/etc/dms-settings` changed too. Adjust `user-patches.sh` and other custom scripts that read this file or the variables ([#4893](https://github.com/docker-mailserver/docker-mailserver/issues/4893), [#5013](https://github.com/docker-mailserver/docker-mailserver/pull/5013))
 
 ### Removed
 
